@@ -43,9 +43,9 @@ jobs:
           kubectl -n flux-system wait helmrelease/nginx-gateway-fabric --for=condition=ready --timeout=5m
       - name: Verify gateway
         run: |
-          kubectl -n nginx-gateway wait gateway/homelab --for=condition=programmed --timeout=5m
-          kubectl -n nginx-gateway rollout status deploy/homelab-nginx --timeout=5m
-          kubectl -n nginx-gateway port-forward svc/homelab-nginx 8080:80 &
+          kubectl -n nginx-gateway wait gateway/nginx-gateway --for=condition=programmed --timeout=5m
+          kubectl -n nginx-gateway rollout status deploy/nginx-gateway-nginx --timeout=5m
+          kubectl -n nginx-gateway port-forward svc/nginx-gateway-nginx 8080:80 &
           sleep 5
           # No route matches, so NGINX itself must answer with a 404
           test "$(curl -sS -o /dev/null -w '%{http_code}' http://localhost:8080)" = 404
