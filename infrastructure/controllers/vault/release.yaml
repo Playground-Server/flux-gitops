@@ -38,9 +38,6 @@ spec:
     ui:
       enabled: true
     server:
-      # local-path storage keeps the data on one node, so choose it explicitly
-      nodeSelector:
-        kubernetes.io/hostname: worker-03
       resources:
         requests:
           cpu: 100m
@@ -49,6 +46,7 @@ spec:
           memory: 1Gi
       dataStorage:
         size: 10Gi
+        storageClass: longhorn
       httproute:
         enabled: true
         # The active service has no endpoints while Vault is sealed

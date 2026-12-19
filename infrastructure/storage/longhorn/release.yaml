@@ -35,12 +35,10 @@ spec:
         kind: HelmRepository
         name: longhorn
   values:
-    # Run only on storage nodes. Pods using Longhorn volumes must run there too.
-    global:
-      nodeSelector:
-        node-role.kubernetes.io/storage: "true"
     defaultSettings:
-      systemManagedComponentsNodeSelector: "node-role.kubernetes.io/storage:true"
+      # Run on every node so pods can mount Longhorn volumes anywhere.
+      # Each node needs open-iscsi and the iscsi_tcp kernel module.
+      systemManagedComponentsNodeSelector: "kubernetes.io/os:linux"
       # Only use disks on nodes labeled node.longhorn.io/create-default-disk=true
       createDefaultDiskLabeledNodes: true
       defaultDataPath: /opt/data/longhorn
@@ -58,6 +56,15 @@ spec:
       snapshotterReplicaCount: 1
     longhornUI:
       replicas: 1
+    # The UI has no login, so anyone who can reach the Gateway can manage volumes
+    httproute:
+      enabled: true
+      parentRefs:
+        - name: nginx-gateway
+          namespace: nginx-gateway
+          sectionName: https
+      hostnames:
+        - longhorn.devopsplayground.my.id
     longhornGlobalManager:
       replicas: 1
     # Recommended off for GitOps tools
