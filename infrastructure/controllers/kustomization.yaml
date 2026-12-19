@@ -4,3 +4,4 @@ resources:
   - cert-manager
   - metallb
   - nginx-gateway-fabric
+  - vault
