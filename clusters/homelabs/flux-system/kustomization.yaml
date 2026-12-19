@@ -20,3 +20,11 @@ patches:
     target:
       kind: Deployment
       name: helm-controller
+  # Run all Flux controllers on utility nodes
+  - patch: |
+      - op: add
+        path: /spec/template/spec/nodeSelector/node-role.kubernetes.io~1utility
+        value: "true"
+    target:
+      kind: Deployment
+      labelSelector: app.kubernetes.io/part-of=flux
