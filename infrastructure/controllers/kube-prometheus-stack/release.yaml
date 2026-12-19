@@ -1,0 +1,126 @@
+---
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: HelmRepository
+metadata:
+  name: prometheus-community
+  namespace: flux-system
+spec:
+  interval: 24h
+  url: https://prometheus-community.github.io/helm-charts
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: kube-prometheus-stack
+  namespace: flux-system
+spec:
+  releaseName: kube-prometheus-stack
+  targetNamespace: monitoring
+  interval: 1h
+  timeout: 10m
+  install:
+    createNamespace: true
+    strategy:
+      name: RetryOnFailure
+  upgrade:
+    crds: CreateReplace
+    strategy:
+      name: RetryOnFailure
+  chart:
+    spec:
+      chart: kube-prometheus-stack
+      version: 96.9.1
+      interval: 24h
+      sourceRef:
+        kind: HelmRepository
+        name: prometheus-community
+  values:
+    # K3s runs these inside its own process, so they can't be scraped separately
+    kubeControllerManager:
+      enabled: false
+    kubeScheduler:
+      enabled: false
+    kubeProxy:
+      enabled: false
+    kubeEtcd:
+      enabled: false
+    # Everything except node-exporter runs on utility nodes
+    prometheusOperator:
+      nodeSelector:
+        node-role.kubernetes.io/utility: "true"
+      admissionWebhooks:
+        patch:
+          nodeSelector:
+            node-role.kubernetes.io/utility: "true"
+    kube-state-metrics:
+      nodeSelector:
+        node-role.kubernetes.io/utility: "true"
+    prometheus:
+      prometheusSpec:
+        nodeSelector:
+          node-role.kubernetes.io/utility: "true"
+        retention: 15d
+        # Keep below the volume size
+        retentionSize: 16GB
+        resources:
+          requests:
+            cpu: 200m
+            memory: 1Gi
+          limits:
+            memory: 3Gi
+        # Pick up monitors and rules from every namespace, not just this release
+        serviceMonitorSelectorNilUsesHelmValues: false
+        podMonitorSelectorNilUsesHelmValues: false
+        probeSelectorNilUsesHelmValues: false
+        scrapeConfigSelectorNilUsesHelmValues: false
+        ruleSelectorNilUsesHelmValues: false
+        storageSpec:
+          volumeClaimTemplate:
+            spec:
+              storageClassName: longhorn
+              accessModes:
+                - ReadWriteOnce
+              resources:
+                requests:
+                  storage: 20Gi
+    alertmanager:
+      alertmanagerSpec:
+        nodeSelector:
+          node-role.kubernetes.io/utility: "true"
+        storage:
+          volumeClaimTemplate:
+            spec:
+              storageClassName: longhorn
+              accessModes:
+                - ReadWriteOnce
+              resources:
+                requests:
+                  storage: 1Gi
+    grafana:
+      nodeSelector:
+        node-role.kubernetes.io/utility: "true"
+      # The volume can only be attached to one pod at a time
+      deploymentStrategy:
+        type: Recreate
+      persistence:
+        enabled: true
+        storageClassName: longhorn
+        size: 5Gi
+      resources:
+        requests:
+          cpu: 100m
+          memory: 256Mi
+        limits:
+          memory: 512Mi
+      grafana.ini:
+        server:
+          root_url: https://grafana.devopsplayground.my.id
+      route:
+        main:
+          enabled: true
+          hostnames:
+            - grafana.devopsplayground.my.id
+          parentRefs:
+            - name: nginx-gateway
+              namespace: nginx-gateway
+              sectionName: https
