@@ -35,7 +35,7 @@ spec:
   values:
     global:
       nodeSelector:
-        kubernetes.io/hostname: worker-01
+        node-role.kubernetes.io/utility: "true"
     crds:
       enabled: true
     config:

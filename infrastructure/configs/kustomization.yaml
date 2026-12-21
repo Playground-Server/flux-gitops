@@ -3,3 +3,4 @@ kind: Kustomization
 resources:
   - cluster-issuer.yaml
   - metallb.yaml
+  # - vault-secret-store.yaml

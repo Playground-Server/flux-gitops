@@ -97,6 +97,7 @@ spec:
                 requests:
                   storage: 1Gi
     grafana:
+      defaultDashboardsEnabled: false
       nodeSelector:
         node-role.kubernetes.io/utility: "true"
       # The volume can only be attached to one pod at a time
