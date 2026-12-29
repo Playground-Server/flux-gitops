@@ -56,7 +56,17 @@ spec:
       nodeSelector:
         node-role.kubernetes.io/utility: "true"
     prometheus:
+      route:
+        main:
+          enabled: true
+          hostnames:
+            - prometheus.devopsplayground.my.id
+          parentRefs:
+            - name: nginx-gateway
+              namespace: nginx-gateway
+              sectionName: https
       prometheusSpec:
+        externalUrl: https://prometheus.devopsplayground.my.id
         nodeSelector:
           node-role.kubernetes.io/utility: "true"
         retention: 15d
@@ -98,6 +108,10 @@ spec:
                   storage: 1Gi
     grafana:
       defaultDashboardsEnabled: false
+      admin:
+        existingSecret: "grafana-admin-user"
+        userKey: admin-user
+        passwordKey: admin-password
       nodeSelector:
         node-role.kubernetes.io/utility: "true"
       # The volume can only be attached to one pod at a time
