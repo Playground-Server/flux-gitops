@@ -130,6 +130,23 @@ spec:
                   storage: 1Gi
     grafana:
       defaultDashboardsEnabled: false
+      dashboardProviders:
+        dashboardproviders.yaml:
+          apiVersion: 1
+          providers:
+            - name: infrastructure
+              orgId: 1
+              folder: Infrastructure
+              type: file
+              options:
+                path: /var/lib/grafana/dashboards/infrastructure
+      dashboards:
+        infrastructure:
+          node-exporter-full:
+            gnetId: 1860
+            revision: 46
+          # local-dashboard:
+          #   url: https://example.com/repository/test.json
       admin:
         existingSecret: "grafana-admin-user"
         userKey: admin-user
