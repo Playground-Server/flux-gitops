@@ -35,6 +35,28 @@ spec:
         kind: HelmRepository
         name: prometheus-community
   values:
+    # Install the ExternalSecret with the chart, after Helm creates the namespace.
+    extraManifests:
+      - apiVersion: external-secrets.io/v1
+        kind: ExternalSecret
+        metadata:
+          name: grafana-admin
+        spec:
+          refreshInterval: 1h
+          secretStoreRef:
+            kind: ClusterSecretStore
+            name: vault
+          target:
+            name: grafana-admin-user
+          data:
+            - secretKey: admin-user
+              remoteRef:
+                key: grafana/grafana-admin-user
+                property: username
+            - secretKey: admin-password
+              remoteRef:
+                key: grafana/grafana-admin-user
+                property: password
     # K3s runs these inside its own process, so they can't be scraped separately
     kubeControllerManager:
       enabled: false
